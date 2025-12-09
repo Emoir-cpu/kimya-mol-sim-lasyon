@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mol Hesaplayıcı</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab-button:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .tab-button.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .input-field {
+            display: none;
+        }
+
+        .input-field.active {
+            display: block;
+        }
+
+        .results {
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f0ff 100%);
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .result-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .result-value {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .formula-display {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            border: 2px dashed #667eea;
+        }
+
+        .formula-display .formula {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        .formula-display .description {
+            margin-top: 5px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .info-box strong {
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .input-tabs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚗️ Mol Hesaplayıcı</h1>
+            <p>Kütle, Mol ve Tanecik Sayısı Dönüşümleri</p>
+        </div>
+
+        <div class="content">
+            <!-- GİRİŞ BÖLÜMÜ -->
+            <div class="section">
+                <div class="section-title">Giriş Değerleri</div>
+                
+                <div class="input-group">
+                    <label for="compound">Bileşik Seçin</label>
+                    <select id="compound">
+                        <option value="18">H₂O (Su) - 18 g/mol</option>
+                        <option value="44">CO₂ (Karbondioksit) - 44 g/mol</option>
+                        <option value="32">O₂ (Oksijen) - 32 g/mol</option>
+                        <option value="28">N₂ (Azot) - 28 g/mol</option>
+                        <option value="2">H₂ (Hidrojen) - 2 g/mol</option>
+                        <option value="58.5">NaCl (Sofra Tuzu) - 58.5 g/mol</option>
+                        <option value="64">SO₂ (Kükürt Dioksit) - 64 g/mol</option>
+                        <option value="17">NH₃ (Amonyak) - 17 g/mol</option>
+                        <option value="180">C₆H₁₂O₆ (Glikoz) - 180 g/mol</option>
+                        <option value="98">H₂SO₄ (Sülfürik Asit) - 98 g/mol</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Hangi Değeri Biliyorsunuz?</label>
+                    <div class="input-tabs">
+                        <button class="tab-button active" data-tab="mol">Mol</button>
+                        <button class="tab-button" data-tab="mass">Kütle</button>
+                        <button class="tab-button" data-tab="particles">Tanecik</button>
+                    </div>
+                </div>
+
+                <div class="input-field active" id="mol-input">
+                    <label for="mol-value">Mol Değeri (mol)</label>
+                    <input type="number" id="mol-value" placeholder="Örn: 2" step="0.001">
+                </div>
+
+                <div class="input-field" id="mass-input">
+                    <label for="mass-value">Kütle Değeri (gram)</label>
+                    <input type="number" id="mass-value" placeholder="Örn: 36" step="0.001">
+                </div>
+
+                <div class="input-field" id="particles-input">
+                    <label for="particles-value">Tanecik Sayısı (×10²³ cinsinden)</label>
+                    <input type="number" id="particles-value" placeholder="Örn: 12.04" step="0.01">
+                </div>
+            </div>
+
+            <!-- ÇIKTI BÖLÜMÜ -->
+            <div class="section">
+                <div class="section-title">Hesaplanan Sonuçlar</div>
+                
+                <div class="results">
+                    <div class="result-item">
+                        <span class="result-label">💊 Kütle</span>
+                        <span class="result-value" id="result-mass">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">⚖️ Mol</span>
+                        <span class="result-value" id="result-mol">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">🔬 Tanecik Sayısı</span>
+                        <span class="result-value" id="result-particles">-</span>
+                    </div>
+                </div>
+
+                <div class="formula-display">
+                    <div class="formula" id="formula-text">Formül burada görünecek</div>
+                    <div class="description" id="formula-desc">Hesaplama açıklaması</div>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 Not:</strong> Avogadro Sayısı (Nₐ) = 6,02 × 10²³ tanecik/mol
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const NA = 6.02; // Avogadro Sayısı (×10²³ cinsinden)
+        
+        // Elemanlar
+        const compoundSelect = document.getElementById('compound');
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const inputFields = document.querySelectorAll('.input-field');
+        const molInput = document.getElementById('mol-value');
+        const massInput = document.getElementById('mass-value');
+        const particlesInput = document.getElementById('particles-value');
+        
+        const resultMass = document.getElementById('result-mass');
+        const resultMol = document.getElementById('result-mol');
+        const resultParticles = document.getElementById('result-particles');
+        const formulaText = document.getElementById('formula-text');
+        const formulaDesc = document.getElementById('formula-desc');
+
+        // Tab değiştirme
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabButtons.forEach(b => b.classList.remove('active'));
+                inputFields.forEach(f => f.classList.remove('active'));
+                
+                btn.classList.add('active');
+                const tab = btn.dataset.tab;
+                document.getElementById(`${tab}-input`).classList.add('active');
+                
+                calculate();
+            });
+        });
+
+        // Input değişikliklerinde hesapla
+        molInput.addEventListener('input', calculate);
+        massInput.addEventListener('input', calculate);
+        particlesInput.addEventListener('input', calculate);
+        compoundSelect.addEventListener('change', calculate);
+
+        function formatParticles(value) {
+            // Tanecik sayısını "X,XX × 10²³" formatında göster
+            return `${value.toFixed(2)} × 10²³`;
+        }
+
+        function calculate() {
+            const Mr = parseFloat(compoundSelect.value); // Mol kütlesi
+            const activeTab = document.querySelector('.tab-button.active').dataset.tab;
+            
+            let mol, mass, particles;
+
+            if (activeTab === 'mol') {
+                mol = parseFloat(molInput.value);
+                if (isNaN(mol) || mol <= 0) {
+                    clearResults();
+                    return;
+                }
+                mass = mol * Mr;
+                particles = mol * NA; // ×10²³ cinsinden
+                
+                formulaText.textContent = `m = n × Mr = ${mol} × ${Mr} = ${mass.toFixed(2)} g`;
+                formulaDesc.textContent = `${mol} mol madde ${mass.toFixed(2)} gram kütle yapar`;
+                
+            } else if (activeTab === 'mass') {
+                mass = parseFloat(massInput.value);
+                if (isNaN(mass) || mass <= 0) {
+                    clearResults();
+                    return;
+                }
+                mol = mass / Mr;
+                particles = mol * NA; // ×10²³ cinsinden
+                
+                formulaText.textContent = `n = m / Mr = ${mass} / ${Mr} = ${mol.toFixed(4)} mol`;
+                formulaDesc.textContent = `${mass} gram madde ${mol.toFixed(4)} mol içerir`;
+                
+            } else if (activeTab === 'particles') {
+                particles = parseFloat(particlesInput.value); // Kullanıcı ×10²³ cinsinden giriyor
+                if (isNaN(particles) || particles <= 0) {
+                    clearResults();
+                    return;
+                }
+                mol = particles / NA;
+                mass = mol * Mr;
+                
+                formulaText.textContent = `n = N / Nₐ = ${particles.toFixed(2)} × 10²³ / 6,02 × 10²³`;
+                formulaDesc.textContent = `${particles.toFixed(2)} × 10²³ tanecik = ${mol.toFixed(4)} mol`;
+            }
+
+            // Sonuçları göster
+            resultMass.textContent = `${mass.toFixed(2)} gram`;
+            resultMol.textContent = `${mol.toFixed(4)} mol`;
+            resultParticles.textContent = formatParticles(particles);
+        }
+
+        function clearResults() {
+            resultMass.textContent = '-';
+            resultMol.textContent = '-';
+            resultParticles.textContent = '-';
+            formulaText.textContent = 'Formül burada görünecek';
+            formulaDesc.textContent = 'Hesaplama açıklaması';
+        }
+
+        // Sayfa yüklendiğinde boş başlat
+        clearResults();
+    </script>
+</body>
+</html>
